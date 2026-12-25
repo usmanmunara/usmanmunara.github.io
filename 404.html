@@ -88,7 +88,8 @@ button { font: inherit; color: inherit; }
 .about .note p { margin: 0 0 8px; }
 .about .note ul { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; }
 .about .note p:last-child { margin: 0; color: var(--dim); }
-@media (max-width: 720px) { .panel { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 22px; gap: 12px; min-height: 0; } .panel .head { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; } .panel .who { grid-column: 1 / -1; } .look { padding-left: 8px; } .hint { display: none; } }
+.hint .hm { display: none; }
+@media (max-width: 720px) { .panel { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 22px; gap: 12px; min-height: 0; } .panel .head { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; } .panel .who { grid-column: 1 / -1; } .look { padding-left: 8px; } .hint .hd { display: none; } .hint .hm { display: inline !important; } }
 </style>
 <!-- PostHog analytics -->
 	<script>
@@ -110,7 +111,7 @@ button { font: inherit; color: inherit; }
   <div class="stage" id="stage">
     <canvas id="c" role="img" aria-label="A dithered 3D diorama of an old-school Hong Kong cha chaan teng: mosaic floor, booths with mirrors, menu boards, ceiling fans, a water bar, a kitchen hatch, a cashier, waiters walking between tables and customers talking"></canvas>
     <div class="tip" id="tip" hidden></div>
-    <div class="hint">Drag to turn · click people</div>
+    <div class="hint"><span class="hd">Drag to turn · click people</span><span class="hm">Tap people</span></div>
     <details class="about" id="about">
       <summary>What is this?</summary>
       <div class="note">
@@ -202,7 +203,7 @@ button { font: inherit; color: inherit; }
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   scene.add(new T.HemisphereLight('#FFF8EC', '#B9A98E', 0.78));
   const sun = new T.DirectionalLight('#FFF4E0', 0.5); sun.position.set(8, 14, 10); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; scene.add(sun);
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); sun.shadow.mapSize.set(innerWidth < 700 ? 512 : 1024, innerWidth < 700 ? 512 : 1024); sun.shadow.bias = -0.0008; scene.add(sun);
 
   const mats = {}; const M = c => mats[c] || (mats[c] = new T.MeshLambertMaterial({ color: c }));
   const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return t; };
@@ -585,11 +586,11 @@ button { font: inherit; color: inherit; }
   const PX = () => (innerWidth < 700 ? 2.5 : 3);
   let cssW = 0, cssH = 0, yaw = Math.PI / 4, yawOff = 0, view = 9.6;
   function resize() {
-    cssW = stage.clientWidth; cssH = Math.round(Math.min(cssW * 0.58, innerHeight * 0.72));
+    cssW = stage.clientWidth; const narrow = cssW < 600; cssH = Math.round(Math.min(cssW * (narrow ? 0.92 : 0.58), innerHeight * 0.72));
     canvas.style.height = cssH + 'px';
     const w = Math.max(2, Math.round(cssW / PX())), h = Math.max(2, Math.round(cssH / PX()));
     renderer.setSize(w, h, false); rt.setSize(w, h);
-    const a = cssW / cssH; view = a < 1.2 ? 13 : 10.6;
+    const a = cssW / cssH; view = narrow ? 12.6 / a : (a < 1.2 ? 13 : 10.6);
     cam.left = -view * a / 2; cam.right = view * a / 2; cam.top = view / 2; cam.bottom = -view / 2; cam.updateProjectionMatrix();
   }
   addEventListener('resize', resize); resize();
@@ -599,7 +600,7 @@ button { font: inherit; color: inherit; }
   let down = null, hover = null;
   function pick(e) { const r = canvas.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mouse, cam); const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object : null; }
   canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, start: yawOff, moved: false }; });
-  addEventListener('pointerup', e => { if (down && !down.moved) { const o = pick(e); if (o) { if (o.userData.hot === 'cat') show(cat, choose(['喵！', '喵～', '咕嚕咕嚕…']), choose(['Meow!', 'Purr…', 'Feed me.']), false, performance.now()); else open(o.userData.hot); } } down = null; canvas.classList.remove('drag'); });
+  addEventListener('pointerup', e => { const touch = e.pointerType === 'touch'; if (touch) tip.hidden = true; if (down && !down.moved) { const o = pick(e); if (o) { if (touch && o.userData.hot !== 'cat') setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60); if (o.userData.hot === 'cat') show(cat, choose(['喵！', '喵～', '咕嚕咕嚕…']), choose(['Meow!', 'Purr…', 'Feed me.']), false, performance.now()); else open(o.userData.hot); } } down = null; canvas.classList.remove('drag'); });
   canvas.addEventListener('pointermove', e => {
     if (down) { const dx = e.clientX - down.x; if (Math.abs(dx) > 4) { down.moved = true; canvas.classList.add('drag'); } yawOff = Math.max(-0.6, Math.min(0.6, down.start - dx * 0.004)); }
     const o = pick(e); hover = o; canvas.classList.toggle('hot', !!o);
@@ -646,7 +647,7 @@ button { font: inherit; color: inherit; }
     });
   }
   if (still) { frame(0); say(1); frame(1); setInterval(() => { say(performance.now()); frame(performance.now()); }, 4000); }
-  else { let last = 0; const loop = ms => { if (ms - last > 33) { last = ms; frame(ms); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  else { let last = 0, onScreen = true; try { new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }).observe(stage); } catch (_) {} const loop = ms => { if (ms - last > 33 && onScreen && !document.hidden) { last = ms; frame(ms); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 })();
 </script>
 
