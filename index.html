@@ -477,6 +477,52 @@ button { font: inherit; color: inherit; }
     else { p.g.visible = false; c.state = 'out'; c.t = 1 + Math.random() * 5; }
   }
 
+  // ───────── 阿花, the shop cat ─────────
+  const cat = { g: new T.Group(), body: new T.Group(), state: 'nap', t: 6, path: [], s: 0, y: 0 };
+  scene.add(cat.g); cat.g.add(cat.body); cat.g.scale.setScalar(1.5);
+  { const O = '#E3A93B', D = '#A8743F', W = '#FFFDF6', b = cat.body;
+    box(0.2, 0.18, 0.46, O, 0, 0.22, 0, b); box(0.16, 0.12, 0.1, W, 0, 0.2, 0.2, b); for (const z of [-0.12, 0, 0.12]) box(0.205, 0.03, 0.04, D, 0, 0.3, z, b);
+    cat.head = new T.Group(); cat.head.position.set(0, 0.34, 0.27); b.add(cat.head);
+    box(0.17, 0.15, 0.14, O, 0, 0, 0, cat.head); box(0.08, 0.05, 0.03, W, 0, -0.04, 0.07, cat.head);
+    for (const x of [-0.055, 0.055]) { const e = new T.Mesh(new T.ConeGeometry(0.035, 0.07, 4), M(O)); e.position.set(x, 0.1, -0.01); cat.head.add(e); }
+    cat.legs = [[-0.06, 0.16], [0.06, 0.16], [-0.06, -0.16], [0.06, -0.16]].map(([x, z]) => { const l = new T.Group(); l.position.set(x, 0.14, z); box(0.05, 0.14, 0.05, z > 0 ? W : O, 0, -0.07, 0, l); b.add(l); return l; });
+    cat.tail = new T.Group(); cat.tail.position.set(0, 0.28, -0.22); box(0.04, 0.04, 0.3, O, 0, 0.02, -0.14, cat.tail); box(0.045, 0.045, 0.06, D, 0, 0.02, -0.28, cat.tail); b.add(cat.tail); }
+  const CAT_SPOTS = [[6.3, 0.4], [-4.5, -1.5], [2.0, -2.4], [-1.0, -0.6], [3.3, 0.6], [-3.6, 3.8], [3.85, 2.25, 'counter']];
+  cat.g.position.set(-1.0, 0, -0.6); cat.g.rotation.y = 0.6;
+  function catLie(on) { cat.body.position.y = on ? -0.12 : 0; cat.legs.forEach(l => l.visible = !on); }
+  catLie(true);
+  function updateCat(dt, now) {
+    const t = now / 1000; cat.tail.rotation.y = Math.sin(t * (cat.state === 'walk' ? 6 : 1.6)) * 0.5; cat.tail.rotation.x = cat.state === 'walk' ? -0.5 : 0.15;
+    if (cat.state === 'nap' || cat.state === 'counter') {
+      cat.t -= dt; cat.head.rotation.y = Math.sin(t * 0.4) * 0.3;
+      if (cat.t > 0) return;
+      if (cat.state === 'counter') { cat.state = 'hop'; cat.hop = { from: [cat.g.position.x, 1.18, cat.g.position.z], to: [3.85, 0, 2.25], k: 0, next: 'nap0' }; catLie(false); return; }
+      const sp = CAT_SPOTS[Math.floor(Math.random() * CAT_SPOTS.length)];
+      catLie(false); cat.state = 'walk'; cat.path = [[sp[0], sp[1]]]; cat.goal = sp[2] || 'nap'; return;
+    }
+    if (cat.state === 'hop') {
+      const h = cat.hop; h.k = Math.min(1, h.k + dt * 1.8); const e = h.k;
+      cat.g.position.set(h.from[0] + (h.to[0] - h.from[0]) * e, h.from[1] + (h.to[1] - h.from[1]) * e + Math.sin(e * Math.PI) * 0.5, h.from[2] + (h.to[2] - h.from[2]) * e);
+      cat.legs.forEach((l, i) => l.rotation.x = (i < 2 ? -1 : 1) * Math.sin(e * Math.PI) * 0.8);
+      if (h.k >= 1) {
+        if (h.next === 'counter') { cat.state = 'counter'; cat.t = 10 + Math.random() * 10; catLie(true); cat.g.rotation.y = -0.8; if (typeof show === 'function') show(auntie, '阿花，落嚟！', 'Ah Fa, get down!', false, now); }
+        else { cat.state = 'nap'; cat.t = 1.5; catLie(true); }
+      }
+      return;
+    }
+    if (cat.state === 'walk') {
+      const [tx, tz] = cat.path[0], dx = tx - cat.g.position.x, dz = tz - cat.g.position.z, d = Math.hypot(dx, dz);
+      if (d < 0.05) {
+        if (cat.goal === 'counter') { cat.state = 'hop'; cat.hop = { from: [tx, 0, tz], to: [3.85, 1.18, 3.15], k: 0, next: 'counter' }; return; }
+        cat.state = 'nap'; cat.t = 6 + Math.random() * 12; catLie(Math.random() < 0.7);
+        if (Math.random() < 0.3 && typeof show === 'function') show(cat, '喵～', 'Meow.', false, now);
+        return;
+      }
+      const sp = 0.9 * dt; cat.g.position.x += dx / d * Math.min(sp, d); cat.g.position.z += dz / d * Math.min(sp, d); cat.g.rotation.y = Math.atan2(dx, dz);
+      cat.s += dt * 14; cat.legs.forEach((l, i) => l.rotation.x = Math.sin(cat.s + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.7);
+    }
+  }
+
   scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   floor.castShadow = false; back.castShadow = left.castShadow = false;
   const wp = new T.Vector3(); scene.traverse(o => { if (o.isMesh) { o.getWorldPosition(wp); if (wp.y > 3.2) o.castShadow = false; } }); // trims, tubes and fans shouldn't stripe the floor
@@ -485,6 +531,8 @@ button { font: inherit; color: inherit; }
   const HOT = [[usman.g, 'now', 'Usman · Now'], [lap, 'now', 'Usman · Now'], [master.g, 'interests', 'Tea master · Interests'], [bar, 'interests', 'Water bar · Interests'], [menuGroup, 'writing', 'Menu · Writing'], [uncle.g, 'papers', 'Uncle · Papers'], [photos, 'before', 'Old photos · Before'], [cashier, 'hi', 'Cashier · Say hi'], [auntie.g, 'hi', 'Cashier · Say hi']];
   const pickables = [];
   HOT.forEach(([obj, k, label]) => obj.traverse(o => { if (o.isMesh) { o.userData.hot = k; o.userData.label = label; o.userData.anchor = obj; pickables.push(o); } }));
+
+  cat.g.traverse(o => { if (o.isMesh) { o.userData.hot = 'cat'; o.userData.label = '阿花 · Shop cat'; o.userData.anchor = cat.g; pickables.push(o); } });
 
   // ───────── chatter ─────────
   const LINES = [
@@ -533,7 +581,7 @@ button { font: inherit; color: inherit; }
   let down = null, hover = null;
   function pick(e) { const r = canvas.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mouse, cam); const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object : null; }
   canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, start: yawOff, moved: false }; });
-  addEventListener('pointerup', e => { if (down && !down.moved) { const o = pick(e); if (o) open(o.userData.hot); } down = null; canvas.classList.remove('drag'); });
+  addEventListener('pointerup', e => { if (down && !down.moved) { const o = pick(e); if (o) { if (o.userData.hot === 'cat') show(cat, choose(['喵！', '喵～', '咕嚕咕嚕…']), choose(['Meow!', 'Purr…', 'Feed me.']), false, performance.now()); else open(o.userData.hot); } } down = null; canvas.classList.remove('drag'); });
   canvas.addEventListener('pointermove', e => {
     if (down) { const dx = e.clientX - down.x; if (Math.abs(dx) > 4) { down.moved = true; canvas.classList.add('drag'); } yawOff = Math.max(-0.6, Math.min(0.6, down.start - dx * 0.004)); }
     const o = pick(e); hover = o; canvas.classList.toggle('hot', !!o);
@@ -555,7 +603,7 @@ button { font: inherit; color: inherit; }
       else if (d < 0.05) { w.i = (w.i + 1) % w.path.length; w.wait = 0.6 + Math.random() * 1.2; }
       else { const sp = 1.5 * dt; p.g.position.x += dx / d * Math.min(sp, d); p.g.position.z += dz / d * Math.min(sp, d); p.g.rotation.y = Math.atan2(dx, dz); w.s += dt * 9; p.legL.rotation.x = Math.sin(w.s) * 0.6; p.legR.rotation.x = -Math.sin(w.s) * 0.6; p.armL.rotation.x = -Math.sin(w.s) * 0.4; p.body.position.y = Math.abs(Math.sin(w.s)) * 0.04; }
     });
-    updateCrowd(dt, ms);
+    updateCrowd(dt, ms); updateCat(dt, ms);
     // tea master pulls tea, cook bobs, uncle shakes the paper, Usman types
     master.armR.rotation.x = -1.6 - 0.9 * (0.5 + 0.5 * Math.sin(t * 2.2)); master.armL.rotation.x = -0.9;
     cook.body.position.y = 0.15 + Math.abs(Math.sin(t * 1.7)) * 0.08; cook.head.rotation.y = Math.sin(t * 0.9) * 0.5;
