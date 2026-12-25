@@ -237,7 +237,14 @@ button { font: inherit; color: inherit; }
   box(14.2, 0.2, 0.2, '#6B3F24', 0, 4.4, -5); box(0.2, 0.2, 10.2, '#6B3F24', -7, 4.4, 0);
   // fluorescent tubes
   for (const x of [-4.5, 0, 4.5]) box(1.6, 0.08, 0.08, new T.MeshBasicMaterial({ color: '#FFFDF6' }), x, 4.0, -4.9);
-  for (const z of [-2.5, 2.5]) box(0.08, 0.08, 1.6, new T.MeshBasicMaterial({ color: '#FFFDF6' }), -6.9, 4.0, z);
+  const latticeT = tex(160, 16, (g, w, h) => {
+    const panes = ['#8FC9B0', '#E3A93B', '#C9D6D8', '#8FC9B0', '#B4392C', '#C9D6D8'];
+    for (let x = 0; x < w; x += 8) { g.fillStyle = panes[(x / 8) % panes.length]; g.fillRect(x, 0, 8, h); g.fillStyle = 'rgba(255,253,246,.35)'; g.fillRect(x + 1, 1, 2, h - 2); }
+    g.fillStyle = '#2E4A3E'; for (let x = 0; x < w; x += 8) g.fillRect(x, 0, 1, h); g.fillRect(0, 0, w, 1); g.fillRect(0, h - 1, w, 1); g.fillRect(0, 8, w, 1);
+    for (let x = 0; x < w; x += 8) for (let i = 0; i < 8; i++) { g.fillRect(x + i, 8 - i, 1, 1); g.fillRect(x + i, 8 + i, 1, 1); }
+  });
+  box(0.06, 0.62, 10, '#2E4A3E', -6.97, 4.02, 0);
+  const lat = new T.Mesh(new T.PlaneGeometry(9.8, 0.54), new T.MeshBasicMaterial({ map: latticeT })); lat.rotation.y = Math.PI / 2; lat.position.set(-6.93, 4.02, 0); scene.add(lat);
 
   // menu boards (writing hotspot)
   const DISH = [['奶茶', '22'], ['鴛鴦', '22'], ['凍檸茶', '24'], ['菠蘿油', '14'], ['西多士', '28'], ['火腿通粉', '32'], ['沙嗲牛麵', '38'], ['常餐', '45']];
@@ -285,9 +292,16 @@ button { font: inherit; color: inherit; }
   // booths along the left wall, with mirrors above
   const BOOTHS = [-3, 0, 3];
   BOOTHS.forEach(z => {
-    box(1.9, 0.08, 1.0, '#F5EDE0', -5.8, 0.78, z); box(1.9, 0.02, 1.0, '#8FC9B0', -5.8, 0.73, z); cyl(0.08, 0.08, 0.74, '#5E5866', -5.6, 0.37, z, scene, 6);
+    box(1.9, 0.08, 1.0, '#F5EDE0', -5.8, 0.78, z);
+    box(0.16, 0.16, 0.16, '#A9ADB8', -6.45, 0.9, z); cyl(0.04, 0.04, 0.18, '#B4392C', -6.45, 0.91, z + 0.2, scene, 6); cyl(0.04, 0.04, 0.18, '#E3A93B', -6.45, 0.91, z - 0.2, scene, 6); box(1.9, 0.02, 1.0, '#8FC9B0', -5.8, 0.73, z); cyl(0.08, 0.08, 0.74, '#5E5866', -5.6, 0.37, z, scene, 6);
     for (const s of [-1, 1]) { box(1.9, 0.12, 0.55, '#B4392C', -5.8, 0.5, z + s * 0.95); box(1.9, 0.9, 0.14, '#B4392C', -5.8, 0.95, z + s * 1.25); box(1.9, 0.44, 0.5, '#6E2620', -5.8, 0.22, z + s * 0.95); }
-    const mirror = new T.Mesh(new T.PlaneGeometry(1.8, 1.2), M('#C9D6D8')); mirror.rotation.y = Math.PI / 2; mirror.position.set(-6.95, 2.4, z); scene.add(mirror);
+    const mirT = tex(72, 48, (g, w, h) => {
+      g.fillStyle = '#C9D6D8'; g.fillRect(0, 0, w, h); g.fillStyle = '#E4ECEC'; for (let i = 0; i < 3; i++) { g.save(); g.translate(10 + i * 26, 0); g.rotate(0.35); g.fillRect(0, -10, 4, 80); g.restore(); }
+      const dishes = ['奶茶', '鴛鴦', '咖啡', '檸茶', '多士', '通粉', '公仔麵', '蛋撻', '紅豆冰', '常餐', '炒蛋', '牛油'];
+      for (let k = 0; k < 5; k++) { const x = 4 + k * 13, yel = (k + z) % 2; g.fillStyle = yel ? '#F2D04B' : '#B4392C'; g.fillRect(x, 3, 10, 40);
+        g.fillStyle = yel ? '#B4392C' : '#FFFDF6'; g.font = `bold 9px ${CJK}`; const d = dishes[(k * 3 + z * 7 + 30) % dishes.length]; [...d].forEach((ch, j) => g.fillText(ch, x + 0.5, 14 + j * 10)); }
+    });
+    const mirror = new T.Mesh(new T.PlaneGeometry(1.8, 1.2), new T.MeshLambertMaterial({ map: mirT })); mirror.rotation.y = Math.PI / 2; mirror.position.set(-6.95, 2.4, z); scene.add(mirror);
     box(0.05, 1.3, 0.06, '#6B3F24', -6.93, 2.4, z - 0.93); box(0.05, 1.3, 0.06, '#6B3F24', -6.93, 2.4, z + 0.93);
   });
 
@@ -324,6 +338,7 @@ button { font: inherit; color: inherit; }
     cyl(0.62, 0.62, 0.07, '#FFFDF6', x, 0.78, z, scene, 14); cyl(0.07, 0.07, 0.75, '#5E5866', x, 0.38, z, scene, 6); cyl(0.3, 0.3, 0.04, '#5E5866', x, 0.02, z, scene, 8);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4, sx = x + Math.cos(a) * 0.95, sz = z + Math.sin(a) * 0.95; cyl(0.2, 0.2, 0.08, '#B4392C', sx, 0.48, sz, scene, 8); cyl(0.04, 0.04, 0.46, '#A9ADB8', sx, 0.23, sz, scene, 5); }
     cyl(0.07, 0.06, 0.12, '#FFFDF6', x + 0.2, 0.88, z - 0.1, scene, 8);
+    box(0.14, 0.14, 0.14, '#A9ADB8', x - 0.15, 0.89, z + 0.12); cyl(0.035, 0.035, 0.16, '#B4392C', x - 0.05, 0.9, z - 0.2, scene, 6);
   });
 
   // cashier counter with bun cabinet (hi hotspot)
@@ -385,6 +400,82 @@ button { font: inherit; color: inherit; }
     { p: person({ shirt: '#FFFDF6', vest: '#B4392C' }), path: [[3.6, 1.8], [-3.4, 2.4], [-3.6, 4.2], [0.2, 3.9], [2.8, 0.6]], i: 0, s: 0, wait: 0 }
   ];
   waiters.forEach(w => { const tray = new T.Group(); box(0.42, 0.03, 0.42, '#A9ADB8', 0, 0, 0, tray); cyl(0.06, 0.05, 0.1, '#FFFDF6', 0.08, 0.06, 0, tray, 8); cyl(0.06, 0.05, 0.1, '#FFFDF6', -0.1, 0.06, 0.08, tray, 8); tray.position.set(0.32, 1.25, 0.25); w.p.body.add(tray); w.p.armR.rotation.x = -1.4; const [x, z] = w.path[0]; w.p.g.position.set(x, 0, z); });
+
+  // glass-front drinks fridge in the corner
+  const fridgeT = tex(24, 48, (g, w, h) => { g.fillStyle = '#E8F2F0'; g.fillRect(0, 0, w, h); const c = ['#B4392C', '#E3A93B', '#4F8A74', '#FFFDF6', '#25306A'];
+    for (let r = 0; r < 5; r++) { g.fillStyle = '#A9ADB8'; g.fillRect(0, 8 + r * 9, w, 1); for (let i = 0; i < 6; i++) { g.fillStyle = c[(i + r * 2) % c.length]; g.fillRect(2 + i * 3.6, 2 + r * 9, 2, 6); } } });
+  box(0.75, 2.3, 0.8, '#FFFDF6', 6.55, 1.15, -3.0); box(0.75, 0.22, 0.82, '#B4392C', 6.55, 2.2, -3.0);
+  const fglass = new T.Mesh(new T.PlaneGeometry(0.6, 1.8), new T.MeshBasicMaterial({ map: fridgeT })); fglass.position.set(6.55, 1.05, -2.59); scene.add(fglass);
+
+  // red market lamps over the cashier and the water bar
+  for (const [x, z] of [[4.4, 3.0], [5.4, 3.0], [3.0, -3.5], [4.6, -3.5]]) { cyl(0.01, 0.01, 1.0, '#1E1B2A', x, 3.9, z, scene, 4); const sh = new T.Mesh(new T.ConeGeometry(0.24, 0.22, 10, 1, true), new T.MeshLambertMaterial({ color: '#B4392C', side: T.DoubleSide })); sh.position.set(x, 3.3, z); scene.add(sh); const bulb = new T.Mesh(new T.SphereGeometry(0.07, 6, 4), new T.MeshBasicMaterial({ color: '#FFF4D0' })); bulb.position.set(x, 3.2, z); scene.add(bulb); }
+
+  // doorway on the open side: green iron frame with a lattice transom
+  box(0.12, 2.5, 0.12, '#2E4A3E', 6.95, 1.25, -0.6); box(0.12, 2.5, 0.12, '#2E4A3E', 6.95, 1.25, 1.4);
+  const doorTop = new T.Mesh(new T.PlaneGeometry(2.0, 0.4), new T.MeshBasicMaterial({ map: latticeT, side: T.DoubleSide })); doorTop.rotation.y = Math.PI / 2; doorTop.position.set(6.95, 2.32, 0.4); scene.add(doorTop);
+  box(0.14, 0.08, 2.14, '#2E4A3E', 6.95, 2.55, 0.4); box(0.9, 0.02, 1.6, '#6E2620', 6.4, 0.03, 0.4);
+
+  // ───────── the crowd: customers come in, sit, pay, leave ─────────
+  const DOOR = [7.25, 0.4], AISLE_Z = 0.1, PAY = [4.8, 1.75];
+  const seats = [];
+  const addSeat = (x, z, ry, via) => seats.push({ x, z, ry, via, taken: null });
+  addSeat(-5.6, -2.05, 0, [[-4.2, AISLE_Z], [-4.2, -2.05]]);
+  addSeat(-5.6, 0.95, Math.PI, [[-4.2, AISLE_Z], [-4.2, 0.95]]);
+  ROUND.forEach(([cx, cz], ti) => { for (let i = 0; i < 4; i++) {
+    if ((ti === 0 && i === 3) || (ti === 1 && i === 0) || (ti === 2 && i >= 2)) continue;
+    const a = i * Math.PI / 2 + 0.4, ca = Math.cos(a), sa = Math.sin(a), sx = cx + ca * 0.95, sz = cz + sa * 0.95;
+    addSeat(sx, sz, Math.atan2(cx - sx, cz - sz), [[cx + ca * 1.6, AISLE_Z], [cx + ca * 1.6, cz + sa * 1.6]]); } });
+  const SHIRTS = ['#B4392C', '#25306A', '#4B5C9E', '#E3A93B', '#8FC9B0', '#FFFDF6', '#D6C6AA', '#4F8A74', '#A8743F', '#6E2620'];
+  const choose = a => a[Math.floor(Math.random() * a.length)];
+  function setSeated(p, on) { p.legL.rotation.x = p.legR.rotation.x = on ? -Math.PI / 2 : 0; p.body.position.y = on ? -0.22 : 0; p.armL.rotation.x = p.armR.rotation.x = on ? -0.9 : 0; }
+  const crowd = [];
+  for (let i = 0; i < 13; i++) {
+    const p = person({ shirt: choose(SHIRTS), pants: choose(['#2E2A36', '#1E1B2A', '#5E5866', '#25306A', '#6B3F24']), skin: choose(['#D9A27A', '#C98E64', '#E3B48C', '#B87B52']), hair: choose(['#1E1B2A', '#1E1B2A', '#5E5866', '#A9ADB8', '#6B3F24']) });
+    crowd.push({ p, state: 'out', path: [], t: 1 + Math.random() * 8, s: Math.random() * 6, seat: null, jit: [(Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.6], wait: 0 });
+    p.g.visible = false;
+  }
+  // most seats start full so the room is busy from the first frame
+  seats.slice().sort(() => Math.random() - 0.5).slice(0, 8).forEach((st, i) => {
+    const c = crowd[i]; st.taken = c; c.seat = st; c.state = 'seated'; c.t = 4 + Math.random() * 26;
+    c.p.g.visible = true; c.p.g.position.set(st.x, 0, st.z); c.p.g.rotation.y = st.ry; setSeated(c.p, true);
+  });
+  const goTo = (c, pts, next) => { c.path = pts.map(q => q.slice()); c.next = next; c.state = 'walk'; };
+  function enter(c, now) {
+    const p = c.p; p.g.visible = true; setSeated(p, false); p.g.position.set(DOOR[0], 0, DOOR[1] + c.jit[1]);
+    const free = seats.filter(st => !st.taken);
+    if (!free.length || Math.random() < 0.22) { c.seat = null; goTo(c, [[6.2, DOOR[1]], [PAY[0] + 0.6 + c.jit[0], 1.1], [PAY[0] + c.jit[0], PAY[1]]], 'pay'); }
+    else { const st = choose(free); st.taken = c; c.seat = st; goTo(c, [[6.2, AISLE_Z], ...st.via, [st.x, st.z]], 'sit'); }
+    if (Math.random() < 0.45) { const [zh, en] = choose([['幾位呀？', 'How many?'], ['入面坐！', 'Sit inside!'], ['搭枱得唔得？', 'Mind sharing a table?'], ['隨便坐！', 'Sit anywhere!']]); show(choose(waiters).p, zh, en, false, now); }
+  }
+  function updateCrowd(dt, now) {
+    crowd.forEach(c => {
+      const p = c.p;
+      if (c.state === 'out') { c.t -= dt; if (c.t <= 0) enter(c, now); return; }
+      if (c.state === 'seated') {
+        c.t -= dt; p.head.rotation.y = Math.sin(now / 1000 * 0.7 + c.s) * 0.35; p.armR.rotation.x = -0.9 - Math.max(0, Math.sin(now / 1000 * 1.3 + c.s)) * 0.5;
+        if (c.t <= 0) { const st = c.seat; st.taken = null; c.seat = null; setSeated(p, false); goTo(c, [...st.via.slice().reverse(), [PAY[0] - 0.8, AISLE_Z], [PAY[0] + c.jit[0], PAY[1]]], 'pay'); }
+        return;
+      }
+      if (c.state === 'pay') {
+        c.t -= dt; p.g.rotation.y = 0; p.legL.rotation.x = p.legR.rotation.x = 0;
+        if (c.t <= 0) { goTo(c, [[6.2, 1.0], DOOR], 'gone'); if (Math.random() < 0.35) { const [zh, en] = choose([['多謝！', 'Thanks!'], ['慢慢行！', 'Take care!'], ['唔該晒！', 'Thanks a lot!']]); show(auntie, zh, en, false, now); } }
+        return;
+      }
+      if (c.state === 'walk') {
+        const tgt = c.path[0]; if (!tgt) return;
+        const dx = tgt[0] - p.g.position.x, dz = tgt[1] - p.g.position.z, d = Math.hypot(dx, dz), sp = 1.35 * dt;
+        if (d < 0.05) { c.path.shift(); if (!c.path.length) arrive(c); return; }
+        p.g.position.x += dx / d * Math.min(sp, d); p.g.position.z += dz / d * Math.min(sp, d); p.g.rotation.y = Math.atan2(dx, dz);
+        c.s += dt * 9; p.legL.rotation.x = Math.sin(c.s) * 0.6; p.legR.rotation.x = -Math.sin(c.s) * 0.6; p.armL.rotation.x = -Math.sin(c.s) * 0.4; p.armR.rotation.x = Math.sin(c.s) * 0.4; p.body.position.y = Math.abs(Math.sin(c.s)) * 0.04;
+      }
+    });
+  }
+  function arrive(c) {
+    const p = c.p;
+    if (c.next === 'sit') { const st = c.seat; p.g.position.set(st.x, 0, st.z); p.g.rotation.y = st.ry; setSeated(p, true); c.state = 'seated'; c.t = 14 + Math.random() * 26; }
+    else if (c.next === 'pay') { c.state = 'pay'; c.t = 1.2 + Math.random() * 2; p.body.position.y = 0; }
+    else { p.g.visible = false; c.state = 'out'; c.t = 1 + Math.random() * 5; }
+  }
 
   scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   floor.castShadow = false; back.castShadow = left.castShadow = false;
@@ -464,6 +555,7 @@ button { font: inherit; color: inherit; }
       else if (d < 0.05) { w.i = (w.i + 1) % w.path.length; w.wait = 0.6 + Math.random() * 1.2; }
       else { const sp = 1.5 * dt; p.g.position.x += dx / d * Math.min(sp, d); p.g.position.z += dz / d * Math.min(sp, d); p.g.rotation.y = Math.atan2(dx, dz); w.s += dt * 9; p.legL.rotation.x = Math.sin(w.s) * 0.6; p.legR.rotation.x = -Math.sin(w.s) * 0.6; p.armL.rotation.x = -Math.sin(w.s) * 0.4; p.body.position.y = Math.abs(Math.sin(w.s)) * 0.04; }
     });
+    updateCrowd(dt, ms);
     // tea master pulls tea, cook bobs, uncle shakes the paper, Usman types
     master.armR.rotation.x = -1.6 - 0.9 * (0.5 + 0.5 * Math.sin(t * 2.2)); master.armL.rotation.x = -0.9;
     cook.body.position.y = 0.15 + Math.abs(Math.sin(t * 1.7)) * 0.08; cook.head.rotation.y = Math.sin(t * 0.9) * 0.5;
