@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muhammad Usman Farooq</title>
+<meta name="description" content="Muhammad Usman Farooq. Member of technical staff at a stealth company; previously co-founded a stealth startup building compute and data infrastructure for biology.">
+<meta property="og:title" content="Muhammad Usman Farooq">
+<meta property="og:description" content="Muhammad Usman Farooq. Member of technical staff at a stealth company; previously co-founded a stealth startup building compute and data infrastructure for biology.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://usmanmunara.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#25306A">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=DotGothic16&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap">
+<style>
+/* Layout: a dithered low-res 3D diorama of an old-school cha chaan teng (full width), then a row of "look at" chips and the panel they open.
+   Single look: cotton ground, ajrak indigo + madder, diner mint, wood. */
+:root {
+  --cotton: #F5EDE0; --paper: #FFFDF6; --indigo: #25306A; --madder: #B4392C; --mint: #8FC9B0; --wood: #6B3F24; --ink: #1E1B2A; --dim: #776F69; --line: #E3D6C2;
+  --f-pixel: "VT323", ui-monospace, monospace;
+  --f-zh: "DotGothic16", "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif;
+  --f-body: "Bricolage Grotesque", system-ui, sans-serif;
+  color-scheme: light;
+}
+body { background: var(--cotton); color: var(--ink); font: 16px/1.6 var(--f-body); }
+a { color: var(--madder); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px dashed var(--madder); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-block: 20px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; margin-bottom: 12px; }
+.top h1 { margin: 0; font: 400 34px/1 var(--f-pixel); letter-spacing: .04em; text-transform: uppercase; color: var(--indigo); }
+.top h1 span { font-family: var(--f-zh); color: var(--madder); font-size: 28px; margin-right: 10px; }
+.top p { margin: 0; font: 400 19px var(--f-pixel); color: var(--dim); letter-spacing: .04em; max-width: 62ch; }
+.top .motto span { font: 400 17px var(--f-zh); color: var(--madder); letter-spacing: 0; margin-right: 10px; }
+
+.stage { position: relative; border: 4px solid var(--ink); background: #2A2320; overflow: hidden; touch-action: pan-y; user-select: none; }
+.stage canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; cursor: grab; }
+.stage canvas.hot { cursor: pointer; }
+.stage canvas.drag { cursor: grabbing; }
+.bubble { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); background: var(--paper); border: 2px solid var(--ink); padding: 3px 9px 2px; white-space: nowrap; pointer-events: none; box-shadow: 3px 3px 0 var(--ink); opacity: 0; transition: opacity .12s; }
+.bubble.on { opacity: 1; }
+.bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 8px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 30% 100%); }
+.bubble b { display: block; font: 400 clamp(14px, 1.7vw, 20px)/1.15 var(--f-zh); color: var(--madder); font-weight: 400; }
+.bubble small { display: block; font: 400 clamp(13px, 1.3vw, 16px)/1.1 var(--f-pixel); color: var(--dim); letter-spacing: .03em; }
+.bubble.loud b { color: var(--ink); font-size: clamp(18px, 2.3vw, 28px); }
+.tip { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); background: var(--indigo); color: var(--paper); font: 400 18px var(--f-pixel); letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; pointer-events: none; white-space: nowrap; }
+.hint { position: absolute; right: 10px; bottom: 8px; font: 400 16px var(--f-pixel); color: var(--paper); background: rgba(30, 27, 42, .7); padding: 1px 8px; letter-spacing: .04em; pointer-events: none; }
+
+.look { display: flex; gap: 6px; margin: 20px 0 0; padding-left: 14px; overflow-x: auto; scrollbar-width: none; }
+.look::-webkit-scrollbar { display: none; }
+.look button { flex: none; background: #ECE2CF; border: 2px solid var(--ink); border-bottom: 0; padding: 5px 14px 3px; cursor: pointer; font: 400 19px/1.1 var(--f-pixel); letter-spacing: .04em; color: var(--dim); }
+.look button:hover { color: var(--ink); background: #F3EBDC; }
+.look button[aria-pressed="true"] { background: var(--paper); color: var(--indigo); box-shadow: inset 0 3px 0 var(--madder); position: relative; z-index: 1; margin-bottom: -2px; padding-bottom: 5px; }
+
+.panel { background: var(--paper); border: 2px solid var(--ink); padding: 24px 26px 26px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px 32px; align-items: start; min-height: 150px; }
+.panel .head { display: grid; gap: 6px; align-content: start; }
+.panel h2 { margin: 0; font: 400 32px/1 var(--f-pixel); color: var(--indigo); text-transform: uppercase; letter-spacing: .03em; }
+.panel .zh { font: 400 20px/1.3 var(--f-zh); color: var(--madder); }
+.panel .who { font: 400 17px/1.25 var(--f-pixel); color: var(--dim); letter-spacing: .03em; }
+.panel .body { max-width: 68ch; min-width: 0; }
+.panel p { margin: 0 0 12px; text-wrap: pretty; }
+.panel .body > :last-child { margin-bottom: 0; }
+.panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.panel li small { display: block; color: var(--dim); font-size: 14px; line-height: 1.45; margin-top: 1px; }
+.panel .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel h3 { margin: 22px 0 10px; font: 400 24px/1 var(--f-pixel); color: var(--indigo); text-transform: uppercase; letter-spacing: .04em; }
+.panel .read { margin: 0 0 14px; padding-left: 0; }
+.panel .read li { padding-left: 16px; position: relative; }
+.panel .read li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; background: var(--madder); transform: rotate(45deg); }
+.panel a.more { font: 400 20px var(--f-pixel); letter-spacing: .04em; text-transform: uppercase; color: var(--indigo); text-decoration-color: var(--madder); }
+.panel .tags li { border: 2px solid var(--indigo); padding: 4px 12px; font-size: 14.5px; line-height: 1.4; }
+.panel .links { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 21px var(--f-pixel); letter-spacing: .05em; text-transform: uppercase; }
+.about { position: absolute; left: 10px; bottom: 8px; max-width: min(420px, calc(100% - 20px)); z-index: 3; }
+.about summary { list-style: none; cursor: pointer; display: inline-block; background: var(--paper); border: 2px solid var(--ink); padding: 0 10px; font: 400 18px var(--f-pixel); letter-spacing: .04em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--madder); }
+.about summary::-webkit-details-marker { display: none; }
+.about summary::before { content: "? "; color: var(--madder); }
+.about[open] summary { background: var(--indigo); color: var(--paper); }
+.about[open] summary::before { content: "× "; color: var(--paper); }
+.about .note { position: absolute; left: 0; bottom: calc(100% + 8px); width: min(420px, calc(100vw - 52px)); max-height: 60vh; overflow: auto; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+.about .note p { margin: 0 0 8px; }
+.about .note ul { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; }
+.about .note p:last-child { margin: 0; color: var(--dim); }
+@media (max-width: 720px) { .panel { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 22px; gap: 12px; min-height: 0; } .panel .head { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; } .panel .who { grid-column: 1 / -1; } .look { padding-left: 8px; } .hint { display: none; } }
+</style>
+<!-- PostHog analytics -->
+	<script>
+	    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="Fi Di init Ji Xi Tr Ki tn Zi capture calculateEventProperties ln register register_once register_for_session unregister unregister_for_session dn getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync cn identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty un sn createPersonProfile setInternalOrTestUser hn Wi pn opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing rn debug Er it getPageViewId captureTraceFeedback captureTraceMetric Ui".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+	    posthog.init('phc_wnNSbKTxkTTuk7FEjHxABZg95vnjTPiwF2SV4nFdaWk9', {
+	        api_host: 'https://us.i.posthog.com',
+	        defaults: '2026-05-30',
+	        person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+	    })
+	</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Muhammad Usman Farooq</h1>
+    <p class="motto"><span>茶餐廳</span>Milk tea, pineapple buns, and a few things sneaked in from my other worlds. Open until the loss converges.</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="c" role="img" aria-label="A dithered 3D diorama of an old-school Hong Kong cha chaan teng: mosaic floor, booths with mirrors, menu boards, ceiling fans, a water bar, a kitchen hatch, a cashier, waiters walking between tables and customers talking"></canvas>
+    <div class="tip" id="tip" hidden></div>
+    <div class="hint">Drag to turn · click people</div>
+    <details class="about" id="about">
+      <summary>What is this?</summary>
+      <div class="note">
+        <p>A <b>cha chaan teng</b> (茶餐廳), the old-school Hong Kong diner: milk tea, pineapple buns, fast and blunt service, and strangers sharing your table (搭枱).</p>
+        <p>This one has a few things from my other cultures sneaked in. The wall tiles and floor mosaic are printed in <b>ajrak</b>, the indigo and madder block-printed cloth of Sindh. Under the racing uncle's table is a <b>Persian rug</b> of eight-pointed khatam stars, and a <b>samovar</b> sits at the water bar beside the milk tea urns. The old photos on the wall are Hong Kong, Karachi and San Francisco. An abomination, lovingly.</p>
+        <p>Each person or thing you can click opens a part of the site.</p>
+      </div>
+    </details>
+  </div>
+
+  <nav class="look" id="look" aria-label="Sections"></nav>
+  <article class="panel" id="panel" aria-live="polite"></article>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  // ───────── content: who/what in the room opens which section ─────────
+  const SECTIONS = {
+    now: { who: 'The guy in booth 2 with a laptop', zh: '卡位嗰個', title: 'Now', body: `<p>Member of technical staff at a stealth company.</p><p>Before that I co-founded a stealth startup, building compute and data infrastructure for biology, and was tinkering at <a href="https://biopunk.house/">Biopunk House</a>.</p><p><a class="more" href="#bio" data-open="bio">Read the long version →</a></p>` },
+    interests: { who: 'The tea master at the water bar', zh: '水吧師傅', title: 'The blend', body: `<p>Like a good yuenyeung, half coffee and half tea. What I'm interested in:</p><ul class="tags"><li>Data efficiency for LLMs</li><li>Biological foundation models</li><li>Infrastructure for AI in biology</li><li>Financial infrastructure for biotechs</li><li>AI for scientific discovery</li><li>Robotics for industry and bio</li></ul>` },
+    writing: { who: 'The menu boards', zh: '餐牌', title: 'Writing', body: `<ul><li><a href="https://tinkeringtokens.substack.com/p/lost-in-translation">Lost in Translation</a><small>Why machine learning is producing better molecules but not better drugs · 2026</small></li></ul>` },
+    papers: { who: 'The uncle with the racing paper', zh: '睇馬經嘅阿伯', title: 'Papers and talks', body: `<ul><li><a href="https://arxiv.org/abs/2301.07353">Matrix Majorization in Large Samples</a><small>IEEE Transactions on Information Theory</small></li><li><a href="http://arxiv.org/abs/2005.04341">Generic detection-based error mitigation using quantum autoencoders</a><small>Physical Review A 103(4)</small></li><li><a href="https://usmanmunara.github.io/NYCQuantum.pdf">Quantum communication and information complexity</a><small>Talk · NYC Quantum Meetup</small></li><li><a href="https://usmanmunara.github.io/CityU_Talk.pdf">Vergleichsstellensätze and quantum resource theories</a><small>Talk · CityU</small></li></ul>` },
+    before: { who: 'The old photos on the wall', zh: '舊相', title: 'Before', body: `<ul><li>SF Parc<small>Deterministic guardrails for LLMs, probing to make them better, interpretability for protein language models</small></li><li>Bilby AI<small>Lead quant and ML researcher. Predicting policy changes and their impact on markets</small></li><li>TAS Alpha<small>Quant research. Binary options, order books, robust portfolio optimization</small></li><li>Dayta AI · AlikeAudience<small>Computer vision, graph ML for programmatic ads</small></li><li>CityU Hong Kong · NUS<small>Mathematics, 2022. Quantum resource theories with Marco Tomamichel</small></li></ul>` },
+    hi: { who: 'The cashier', zh: '收銀姐姐', title: 'Say hi', body: `<p>Pay at the counter. The tea is on me if we meet.</p><div class="links"><a href="https://twitter.com/usmanmunara">X</a><a href="https://github.com/usmanmunara">GitHub</a><a href="https://www.linkedin.com/in/munarausmanfarooq/">LinkedIn</a></div>` }
+  };
+  const ORDER = ['now', 'interests', 'writing', 'papers', 'before', 'hi'];
+  SECTIONS.bio = { who: 'The long version', zh: '詳細版', title: 'About me', body: `
+    <p>Hi! I'm Usman. Nowadays I'm a member of technical staff at a stealth company.</p>
+    <p>Before that I co-founded and was building a stealth startup, where we built the compute and data infrastructure for biology, and I was tinkering at <a href="https://biopunk.house/">Biopunk House</a> in SF. Before that I spent time fucking around and finding out at <a href="https://www.sfparc.com/">SF Parc</a>, where I worked on deterministic guardrails for LLMs (<a href="https://www.runtimemonitor.com/">Runtime Monitor</a>), using <a href="https://arxiv.org/abs/1610.01644">probing</a> to make those guardrails better, alongside fine-tuning small LLMs and doing mechanistic interpretability for protein language models.</p>
+    <p>Some things I'm interested in: data efficiency for LLMs and biological foundation models, infrastructure for AI in biology, financial infrastructure for biotechs, AI for scientific discovery, and some robotics for industrial use cases and bio.</p>
+    <p>Before taking a bet on myself, I was a lead quantitative/ML researcher at <a href="https://www.bilby.ai/">Bilby AI</a>, building ML models to understand and predict policy changes and their downstream impact on financial markets, providing actionable insights for G7 nations, petrostates and some big hedge funds. My research stack there covered everything from classical generalized linear models to fine-tuning LLMs. Before Bilby, I was a quantitative researcher at <a href="http://www.tasalpha.com/">TAS Alpha</a>, building models for binary options, order-book modelling, distributionally robust portfolio optimization and model calibration.</p>
+    <p>Outside work I read weird ML papers with a focus on NTKs, grokking and SAEs for interpretability. Whatever time is left goes to reading, filling up my journal with mundane thoughts, learning how to make a good ribeye, and taking long walks.</p>
+    <h3>Past life</h3>
+    <p>I graduated from <a href="https://www.cityu.edu.hk/">City University of Hong Kong</a> in 2022, where I studied mathematics.</p>
+    <p>Before graduating I tinkered with different spaces and played around a lot. In industry I wore the hat of machine learning researcher and engineer: building computer vision models for classification and object detection at <a href="https://www.dayta.ai/">Dayta AI</a> (the good old days of EfficientNet, when ViTs were still new), and graph and ML systems for programmatic advertising at <a href="https://www.alikeaudience.com/">AlikeAudience</a>. On the engineering side, I built ugly beautiful frontends (I was subsumed by React), created mess on the backend (for a minute I loved GraphQL too), deployed insecure apps (banged my head against Apache, then realized nginx was the better choice), and settled on building, deploying and researching ML models, implementing and simplifying a lot of ML papers and using every distributed trick up my sleeve to speed up the GPUs.</p>
+    <p>My heart mostly belonged to mathematics, though. I spent a lot of time on problems in quantum information, across quantum complexity theory and quantum Shannon theory. In my last academic project I worked with Professor <a href="https://marcotom.info/">Marco Tomamichel</a> at NUS, using tools from real semi-algebraic geometry for quantum resource theories.</p>
+    <p>If you're curious about the area, start with:</p>
+    <ul class="read"><li><a href="https://staff.fnwi.uva.nl/j.zuiddam/papers/convexity.pdf">Asymptotic spectra: Theory, applications and extensions</a></li><li><a href="https://arxiv.org/abs/1806.06107">Quantum Resource Theories</a></li><li><a href="https://arxiv.org/pdf/1504.03661">Resource convertibility and ordered commutative monoids</a></li></ul>
+    <p>Although the mysteries of life led me to leave academia, here's what I worked on:</p>
+    <ul class="read"><li><a href="https://arxiv.org/abs/2301.07353">Matrix Majorization in Large Samples</a><small>IEEE Transactions on Information Theory</small></li><li><a href="http://arxiv.org/abs/2005.04341">Generic detection-based error mitigation using quantum autoencoders</a><small>Physical Review A 103(4)</small></li><li><a href="https://usmanmunara.github.io/NYCQuantum.pdf">Quantum Communication Complexity and Quantum Information Complexity</a><small>Talk · NYC Quantum Meetup</small></li><li><a href="https://usmanmunara.github.io/CityU_Talk.pdf">Vergleichsstellensätze and Quantum Resource Theories</a><small>Talk · CityU</small></li></ul>
+    <p><a class="more" href="#now" data-open="now">← Back to the short version</a></p>` };
+  const panel = document.getElementById('panel'), look = document.getElementById('look');
+  let current = 'now';
+  look.insertAdjacentHTML('beforeend', ORDER.map(k => `<button type="button" data-k="${k}">${SECTIONS[k].title}</button>`).join(''));
+  function open(k) {
+    current = k; const s = SECTIONS[k];
+    panel.innerHTML = `<div class="head"><h2>${s.title}</h2><span class="zh">${s.zh}</span><span class="who">${s.who}</span></div><div class="body">${s.body}</div>`;
+    const tab = k === 'bio' ? 'now' : k;
+    look.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tab));
+  }
+  look.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) open(b.dataset.k); });
+  panel.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); open(a.dataset.open); if (a.dataset.open === 'bio') { try { history.replaceState(null, '', '#bio'); } catch (_) {} panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  open(location.hash === '#bio' ? 'bio' : 'now');
+
+  if (!window.THREE) return;
+  const T = THREE;
+
+  // ───────── renderer: low-res scene → ordered-dither palette pass ─────────
+  const stage = document.getElementById('stage'), canvas = document.getElementById('c');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false });
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.BasicShadowMap;
+  const rt = new T.WebGLRenderTarget(8, 8, { minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+
+  const PAL = ['#F5EDE0', '#D6C6AA', '#25306A', '#4B5C9E', '#B4392C', '#6E2620', '#8FC9B0', '#4F8A74', '#6B3F24', '#A8743F', '#E3A93B', '#1E1B2A', '#FFFDF6', '#D9A27A', '#A9ADB8', '#5E5866'];
+  const bay = new Uint8Array(8 * 8 * 4);
+  { let m = [[0]]; while (m.length < 8) { const s = m.length, M = []; for (let y = 0; y < 2 * s; y++) { M.push([]); for (let x = 0; x < 2 * s; x++) M[y].push(4 * m[y % s][x % s] + [[0, 2], [3, 1]][(y / s) | 0][(x / s) | 0]); } m = M; }
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = Math.round((m[y][x] + 0.5) / 64 * 255), o = (y * 8 + x) * 4; bay[o] = bay[o + 1] = bay[o + 2] = v; bay[o + 3] = 255; } }
+  const bayTex = new T.DataTexture(bay, 8, 8, T.RGBAFormat); bayTex.magFilter = bayTex.minFilter = T.NearestFilter; bayTex.wrapS = bayTex.wrapT = T.RepeatWrapping; bayTex.needsUpdate = true;
+  const post = new T.ShaderMaterial({
+    uniforms: { tDiffuse: { value: rt.texture }, tBayer: { value: bayTex }, uPal: { value: PAL.map(h => new T.Vector3(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255))) }, uSpread: { value: 0.11 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tBayer; uniform vec3 uPal[16]; uniform float uSpread; varying vec2 vUv;
+      void main(){
+        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        float b = texture2D(tBayer, gl_FragCoord.xy / 8.0).r;
+        c += (b - 0.5) * uSpread;
+        vec3 best = uPal[0]; float bd = 1e9;
+        for (int i = 0; i < 16; i++) { vec3 d = c - uPal[i]; float dd = dot(d, d); if (dd < bd) { bd = dd; best = uPal[i]; } }
+        gl_FragColor = vec4(best, 1.0);
+      }`
+  });
+  const postScene = new T.Scene(), postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), post));
+
+  // ───────── scene ─────────
+  const scene = new T.Scene(); scene.background = new T.Color('#F5EDE0');
+  const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  scene.add(new T.HemisphereLight('#FFF8EC', '#B9A98E', 0.78));
+  const sun = new T.DirectionalLight('#FFF4E0', 0.5); sun.position.set(8, 14, 10); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; scene.add(sun);
+
+  const mats = {}; const M = c => mats[c] || (mats[c] = new T.MeshLambertMaterial({ color: c }));
+  const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+  const TM = t => new T.MeshLambertMaterial({ map: t });
+  function box(w, h, d, mat, x, y, z, parent = scene) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), typeof mat === 'string' ? M(mat) : mat); m.position.set(x, y, z); parent.add(m); return m; }
+  function cyl(rt_, rb, h, mat, x, y, z, parent = scene, seg = 10) { const m = new T.Mesh(new T.CylinderGeometry(rt_, rb, h, seg), typeof mat === 'string' ? M(mat) : mat); m.position.set(x, y, z); parent.add(m); return m; }
+  const CJK = '"PingFang TC","Hiragino Sans","Noto Sans CJK TC","Microsoft JhengHei",sans-serif';
+
+  // diorama base + floor: cream mosaic with ajrak rosettes
+  box(14.6, 0.5, 10.6, '#4A2B18', 0, -0.25, 0);
+  const floorTex = tex(96, 96, (g, w, h) => {
+    g.fillStyle = '#EFE4CF'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) {
+      const tx = x / 4, ty = y / 4, u = Math.abs((tx % 12) - 6), v = Math.abs((ty % 12) - 6), a = u + v;
+      g.fillStyle = a === 0 ? '#B4392C' : a === 1 ? '#25306A' : ((tx * 7 + ty * 13) % 17 === 0 ? '#D6C6AA' : '#F5EDE0');
+      g.fillRect(x, y, 3, 3);
+    }
+  }, 14 / 3, 10 / 3);
+  const floor = new T.Mesh(new T.PlaneGeometry(14, 10), TM(floorTex)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; scene.add(floor);
+
+  // walls: cream upper, ajrak-tiled wainscot with mint grout, wood trims
+  const tileTex = (rx) => tex(32, 32, (g) => {
+    g.fillStyle = '#8FC9B0'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#25306A'; g.fillRect(1, 1, 31, 31);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const u = x - 16.5, v = y - 16.5, r = Math.hypot(u, v), R = 11 * (0.7 + 0.3 * Math.cos(8 * Math.atan2(v, u)));
+      if (x === 0 || y === 0) continue; if (r < 3) { g.fillStyle = '#B4392C'; g.fillRect(x, y, 1, 1); } else if (r > 4.5 && r < R) { g.fillStyle = '#F5EDE0'; g.fillRect(x, y, 1, 1); } else if (Math.abs(u) + Math.abs(v) > 27) { g.fillStyle = '#B4392C'; g.fillRect(x, y, 1, 1); } }
+  }, rx, 3);
+  const back = new T.Mesh(new T.PlaneGeometry(14, 4.4), M('#F2E8D5')); back.position.set(0, 2.2, -5); scene.add(back);
+  const left = new T.Mesh(new T.PlaneGeometry(10, 4.4), M('#EDE2CC')); left.rotation.y = Math.PI / 2; left.position.set(-7, 2.2, 0); scene.add(left);
+  const backLow = new T.Mesh(new T.PlaneGeometry(14, 1.5), TM(tileTex(14 / 1.5 * 3 / 3))); backLow.position.set(0, 0.75, -4.98); scene.add(backLow);
+  const leftLow = new T.Mesh(new T.PlaneGeometry(10, 1.5), TM(tileTex(10 / 1.5))); leftLow.rotation.y = Math.PI / 2; leftLow.position.set(-6.98, 0.75, 0); scene.add(leftLow);
+  box(14, 0.12, 0.08, '#6B3F24', 0, 1.53, -4.94); box(0.08, 0.12, 10, '#6B3F24', -6.94, 1.53, 0);
+  box(14.2, 0.2, 0.2, '#6B3F24', 0, 4.4, -5); box(0.2, 0.2, 10.2, '#6B3F24', -7, 4.4, 0);
+  // fluorescent tubes
+  for (const x of [-4.5, 0, 4.5]) box(1.6, 0.08, 0.08, new T.MeshBasicMaterial({ color: '#FFFDF6' }), x, 4.0, -4.9);
+  for (const z of [-2.5, 2.5]) box(0.08, 0.08, 1.6, new T.MeshBasicMaterial({ color: '#FFFDF6' }), -6.9, 4.0, z);
+
+  // menu boards (writing hotspot)
+  const DISH = [['奶茶', '22'], ['鴛鴦', '22'], ['凍檸茶', '24'], ['菠蘿油', '14'], ['西多士', '28'], ['火腿通粉', '32'], ['沙嗲牛麵', '38'], ['常餐', '45']];
+  const menuGroup = new T.Group(); scene.add(menuGroup);
+  [0, 1, 2].forEach(i => {
+    const t = tex(96, 128, (g, w, h) => {
+      g.fillStyle = '#FBF6E6'; g.fillRect(0, 0, w, h); g.fillStyle = '#B4392C'; g.fillRect(0, 0, w, 18);
+      g.fillStyle = '#FBF6E6'; g.font = `bold 13px ${CJK}`; g.fillText(['飲品', '小食', '午餐'][i], 8, 14);
+      g.font = `bold 14px ${CJK}`;
+      for (let r = 0; r < 4; r++) { const [n, p] = DISH[(i * 3 + r) % DISH.length]; g.fillStyle = '#B4392C'; g.fillText(n, 6, 40 + r * 24); g.fillStyle = '#1E1B2A'; g.fillText(p, 70, 40 + r * 24); }
+    });
+    box(1.3, 1.7, 0.06, '#6B3F24', -5.2 + i * 1.5, 2.85, -4.95, menuGroup);
+    const face = new T.Mesh(new T.PlaneGeometry(1.18, 1.58), TM(t)); face.position.set(-5.2 + i * 1.5, 2.85, -4.91); menuGroup.add(face);
+  });
+
+  // chalkboard: today's specials
+  const chalkT = tex(128, 88, (g, w, h) => { g.fillStyle = '#2E4A3E'; g.fillRect(0, 0, w, h); g.fillStyle = '#F5EDE0'; g.font = `bold 11px ${CJK}`; g.fillText('今日精選', 6, 13);
+    g.font = `bold 11px ${CJK}`; [['常餐', '$45'], ['下午茶', '$32'], ['沙嗲牛麵', '$38'], ['豬扒包', '$28'], ['紅豆冰', '$24']].forEach(([n, pr], i) => { g.fillStyle = '#F5EDE0'; g.fillText(n, 8, 30 + i * 12); g.fillStyle = '#E3A93B'; g.fillText(pr, 86, 30 + i * 12); }); });
+  box(1.6, 1.1, 0.06, '#6B3F24', -1.4, 2.7, -4.95);
+  const chalk = new T.Mesh(new T.PlaneGeometry(1.48, 0.98), TM(chalkT)); chalk.position.set(-1.4, 2.7, -4.91); scene.add(chalk);
+
+  // shop sign above the water bar
+  const signT = tex(256, 64, (g, w, h) => { g.fillStyle = '#B4392C'; g.fillRect(0, 0, w, h); g.strokeStyle = '#E3A93B'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#FFFDF6'; g.font = `bold 30px ${CJK}`; g.textAlign = 'center'; g.fillText('茶餐廳', w / 2, 34); g.fillStyle = '#E3A93B'; g.font = 'bold 12px monospace'; g.fillText('CHA CHAAN TENG · & CHAI', w / 2, 53); });
+  const sign = new T.Mesh(new T.PlaneGeometry(3.6, 0.9), TM(signT)); sign.position.set(3.6, 3.55, -4.92); scene.add(sign);
+
+  // clock on Hong Kong time
+  const clock = new T.Group(); clock.position.set(0.3, 3.3, -4.9); scene.add(clock);
+  const face = cyl(0.36, 0.36, 0.06, '#FFFDF6', 0, 0, 0, clock, 16); face.rotation.x = Math.PI / 2;
+  const rim = cyl(0.4, 0.4, 0.04, '#6B3F24', 0, 0, -0.02, clock, 16); rim.rotation.x = Math.PI / 2;
+  const hourH = new T.Group(), minH = new T.Group(); clock.add(hourH, minH); hourH.position.z = minH.position.z = 0.05;
+  box(0.04, 0.2, 0.02, '#1E1B2A', 0, 0.1, 0, hourH); box(0.03, 0.3, 0.02, '#B4392C', 0, 0.15, 0, minH);
+
+  // kitchen hatch with the cook + swinging door
+  box(1.6, 0.9, 0.04, '#1E1B2A', 5.6, 1.95, -4.96); box(1.8, 0.1, 0.4, '#A9ADB8', 5.6, 1.48, -4.8);
+
+  // water bar (interests hotspot): counter, urns, cups
+  const bar = new T.Group(); scene.add(bar);
+  box(3.6, 1.1, 0.8, '#6B3F24', 3.6, 0.55, -3.5, bar); box(3.7, 0.08, 0.9, '#A9ADB8', 3.6, 1.14, -3.5, bar);
+  for (const x of [2.1, 2.7]) { cyl(0.22, 0.22, 0.6, '#A9ADB8', x, 1.48, -3.7, bar); cyl(0.08, 0.08, 0.1, '#5E5866', x, 1.83, -3.7, bar); }
+  for (let i = 0; i < 4; i++) cyl(0.07, 0.06, 0.12, '#FFFDF6', 4.2 + i * 0.25, 1.24, -3.3, bar, 8);
+  // Persian samovar and a chai pot share the bar with the milk tea urns
+  cyl(0.2, 0.26, 0.5, '#E3A93B', 5.2, 1.45, -3.75, bar, 10); const dome = new T.Mesh(new T.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M('#E3A93B')); dome.position.set(5.2, 1.7, -3.75); bar.add(dome);
+  cyl(0.11, 0.09, 0.14, '#B4392C', 5.2, 1.94, -3.75, bar, 8); box(0.16, 0.04, 0.04, '#A8743F', 5.2, 1.36, -3.5, bar); cyl(0.06, 0.12, 0.14, '#6E2620', 5.2, 1.18, -3.55, bar, 8);
+
+  // booths along the left wall, with mirrors above
+  const BOOTHS = [-3, 0, 3];
+  BOOTHS.forEach(z => {
+    box(1.9, 0.08, 1.0, '#F5EDE0', -5.8, 0.78, z); box(1.9, 0.02, 1.0, '#8FC9B0', -5.8, 0.73, z); cyl(0.08, 0.08, 0.74, '#5E5866', -5.6, 0.37, z, scene, 6);
+    for (const s of [-1, 1]) { box(1.9, 0.12, 0.55, '#B4392C', -5.8, 0.5, z + s * 0.95); box(1.9, 0.9, 0.14, '#B4392C', -5.8, 0.95, z + s * 1.25); box(1.9, 0.44, 0.5, '#6E2620', -5.8, 0.22, z + s * 0.95); }
+    const mirror = new T.Mesh(new T.PlaneGeometry(1.8, 1.2), M('#C9D6D8')); mirror.rotation.y = Math.PI / 2; mirror.position.set(-6.95, 2.4, z); scene.add(mirror);
+    box(0.05, 1.3, 0.06, '#6B3F24', -6.93, 2.4, z - 0.93); box(0.05, 1.3, 0.06, '#6B3F24', -6.93, 2.4, z + 0.93);
+  });
+
+  // old photos + calendar on the left wall (before hotspot)
+  const photos = new T.Group(); scene.add(photos);
+  [[4.4, 2.6, 0.7, 0.5], [4.4, 1.95, 0.5, 0.45], [3.6, 2.35, 0.45, 0.6]].forEach(([z, y, w, h], i) => {
+    const t = tex(32, 24, (g, W, H) => { g.fillStyle = '#E3C79A'; g.fillRect(0, 0, W, H); g.fillStyle = '#8A6A44';
+      if (i === 0) { for (let x = 0; x < W; x += 3) { const hh = 4 + ((x * 7 + 5) % 11); g.fillRect(x, H - hh - 3, 2, hh); } }                 // Hong Kong skyline
+      else if (i === 1) { g.beginPath(); g.arc(16, 15, 7, Math.PI, 0); g.fill(); g.fillRect(8, 15, 16, 6); g.fillStyle = '#E3C79A'; for (let x = 10; x < 23; x += 4) g.fillRect(x, 17, 2, 4); }   // Mazar-e-Quaid, Karachi
+      else { g.fillStyle = '#B4392C'; g.fillRect(7, 4, 2, 17); g.fillRect(22, 4, 2, 17); g.fillRect(0, 15, W, 2); g.fillStyle = '#8A6A44'; for (let x = 0; x < 8; x++) { g.fillRect(x, 5 + x * 1.3, 1, 1); g.fillRect(9 + x * 1.6, 5 + (x < 4 ? x : 7 - x) * 2.4, 1, 1); g.fillRect(24 + x, 5 + x * 1.3, 1, 1); } } // Golden Gate
+      g.fillStyle = '#6B3F24'; g.fillRect(0, H - 3, W, 3); });
+    const f = box(0.04, h + 0.08, w + 0.08, '#1E1B2A', -6.95, y, z, photos);
+    const p = new T.Mesh(new T.PlaneGeometry(w, h), TM(t)); p.rotation.y = Math.PI / 2; p.position.set(-6.92, y, z); photos.add(p);
+  });
+  const cal = new T.Group(); scene.add(cal); box(0.03, 0.7, 0.5, '#B4392C', -6.95, 2.7, -4.3, cal); box(0.03, 0.45, 0.42, '#FFFDF6', -6.93, 2.58, -4.3, cal);
+
+  // TV in the corner showing the races
+  const CH = [
+    tex(24, 20, (g, w, h) => { g.fillStyle = '#4F8A74'; g.fillRect(0, 0, w, h); g.fillStyle = '#F5EDE0'; g.fillRect(0, 13, w, 1); g.fillStyle = '#6B3F24'; [3, 9, 15].forEach(x => g.fillRect(x, 10, 4, 3)); }),                       // horse racing
+    tex(24, 20, (g, w, h) => { g.fillStyle = '#4F8A74'; g.fillRect(0, 0, w, h); g.fillStyle = '#D6C6AA'; g.fillRect(9, 3, 6, 15); g.fillStyle = '#FFFDF6'; g.fillRect(11, 4, 2, 3); g.fillRect(11, 15, 2, 3); g.fillStyle = '#B4392C'; g.fillRect(16, 8, 2, 2); }), // cricket
+  ];
+  const tvScreen = new T.MeshBasicMaterial({ map: CH[0] });
+  box(0.7, 0.5, 0.5, '#1E1B2A', -6.4, 3.5, -4.4); box(0.02, 0.4, 0.42, tvScreen, -6.04, 3.5, -4.4); box(0.3, 0.06, 0.06, '#5E5866', -6.75, 3.2, -4.4);
+
+  // a Persian rug with eight-point khatam stars, laid under the uncle's table
+  const rugT = tex(64, 48, (g, w, h) => { g.fillStyle = '#B4392C'; g.fillRect(0, 0, w, h); g.fillStyle = '#25306A'; g.fillRect(3, 3, w - 6, h - 6); g.fillStyle = '#E3A93B'; g.fillRect(5, 5, w - 10, 1); g.fillRect(5, h - 6, w - 10, 1); g.fillRect(5, 5, 1, h - 10); g.fillRect(w - 6, 5, 1, h - 10);
+    for (let y = 8; y < h - 8; y++) for (let x = 8; x < w - 8; x++) { const u = ((x - 8) % 12) - 5.5, v = ((y - 8) % 12) - 5.5, d = Math.min(Math.max(Math.abs(u), Math.abs(v)), (Math.abs(u) + Math.abs(v)) * 0.7071) - 3.6; if (Math.abs(d) < 0.7) { g.fillStyle = '#F5EDE0'; g.fillRect(x, y, 1, 1); } else if (d < 0) { g.fillStyle = '#B4392C'; g.fillRect(x, y, 1, 1); } }
+    g.fillStyle = '#F5EDE0'; for (let x = 0; x < w; x += 2) { g.fillRect(x, 0, 1, 2); g.fillRect(x, h - 2, 1, 2); } });
+  const rug = new T.Mesh(new T.PlaneGeometry(3.2, 2.4), TM(rugT)); rug.rotation.x = -Math.PI / 2; rug.position.set(0.6, 0.025, -1.4); scene.add(rug);
+
+  // round marble tables with stools
+  const ROUND = [[0.6, -1.2], [-2.4, 1.6], [1.6, 2.6]];
+  ROUND.forEach(([x, z]) => {
+    cyl(0.62, 0.62, 0.07, '#FFFDF6', x, 0.78, z, scene, 14); cyl(0.07, 0.07, 0.75, '#5E5866', x, 0.38, z, scene, 6); cyl(0.3, 0.3, 0.04, '#5E5866', x, 0.02, z, scene, 8);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4, sx = x + Math.cos(a) * 0.95, sz = z + Math.sin(a) * 0.95; cyl(0.2, 0.2, 0.08, '#B4392C', sx, 0.48, sz, scene, 8); cyl(0.04, 0.04, 0.46, '#A9ADB8', sx, 0.23, sz, scene, 5); }
+    cyl(0.07, 0.06, 0.12, '#FFFDF6', x + 0.2, 0.88, z - 0.1, scene, 8);
+  });
+
+  // cashier counter with bun cabinet (hi hotspot)
+  const cashier = new T.Group(); scene.add(cashier);
+  box(2.4, 1.1, 0.8, '#6B3F24', 4.8, 0.55, 3.2, cashier); box(2.5, 0.08, 0.9, '#E3A93B', 4.8, 1.14, 3.2, cashier);
+  box(1.0, 0.55, 0.7, '#C9D6D8', 5.5, 1.46, 3.2, cashier); box(1.02, 0.04, 0.72, '#A9ADB8', 5.5, 1.75, 3.2, cashier);
+  for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.SphereGeometry(0.11, 8, 5), M('#E3A93B')); b.scale.y = 0.6; b.position.set(5.15 + i * 0.22, 1.3, 3.25); cashier.add(b); }
+  for (let i = 0; i < 3; i++) { const sm = new T.Mesh(new T.ConeGeometry(0.11, 0.16, 3), M('#A8743F')); sm.rotation.set(Math.PI / 2, 0, i); sm.position.set(5.2 + i * 0.25, 1.58, 3.1); cashier.add(sm); }
+  box(0.45, 0.3, 0.35, '#5E5866', 4.2, 1.33, 3.2, cashier); box(0.3, 0.12, 0.02, '#8FC9B0', 4.2, 1.42, 3.38, cashier);
+
+  // ceiling fans
+  const fans = [[-2, 1], [2, -0.5]].map(([x, z]) => { const g = new T.Group(); g.position.set(x, 4.1, z); scene.add(g); cyl(0.03, 0.03, 0.8, '#5E5866', 0, 0.4, 0, g, 5); cyl(0.14, 0.14, 0.12, '#E3A93B', 0, 0, 0, g, 8);
+    const blades = new T.Group(); g.add(blades); for (let i = 0; i < 3; i++) { const b = box(1.0, 0.03, 0.18, '#A8743F', 0.55, 0, 0, blades); const p = new T.Group(); p.rotation.y = i * 2.094; p.add(b); blades.add(p); } return blades; });
+
+  // ───────── people ─────────
+  function person({ shirt, pants = '#2E2A36', skin = '#D9A27A', hair = '#1E1B2A', vest, seated = false, apron }) {
+    const g = new T.Group(), body = new T.Group(); g.add(body);
+    const limb = (w, h, d, c) => { const p = new T.Group(); box(w, h, d, c, 0, -h / 2, 0, p); return p; };
+    const legL = limb(0.17, 0.72, 0.2, pants), legR = limb(0.17, 0.72, 0.2, pants); legL.position.set(-0.12, 0.74, 0); legR.position.set(0.12, 0.74, 0); body.add(legL, legR);
+    box(0.5, 0.7, 0.3, shirt, 0, 1.1, 0, body);
+    if (vest) box(0.52, 0.48, 0.32, vest, 0, 1.18, 0, body);
+    if (apron) box(0.46, 0.6, 0.02, apron, 0, 0.95, 0.16, body);
+    const armL = limb(0.13, 0.62, 0.15, shirt), armR = limb(0.13, 0.62, 0.15, shirt); armL.position.set(-0.32, 1.42, 0); armR.position.set(0.32, 1.42, 0); body.add(armL, armR);
+    const head = new T.Group(); head.position.y = 1.68; body.add(head);
+    const h = new T.Mesh(new T.SphereGeometry(0.21, 8, 6), M(skin)); head.add(h);
+    const hr = new T.Mesh(new T.SphereGeometry(0.225, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(hair)); hr.position.y = 0.03; head.add(hr);
+    if (seated) { legL.rotation.x = legR.rotation.x = -Math.PI / 2; body.position.y = -0.22; }
+    scene.add(g);
+    return { g, body, legL, legR, armL, armR, head };
+  }
+  const at = (p, x, z, ry = 0) => { p.g.position.set(x, 0, z); p.g.rotation.y = ry; return p; };
+
+  // Usman: booth 2, laptop open
+  const usman = at(person({ shirt: '#25306A', seated: true, hair: '#1E1B2A' }), -5.6, -0.95, 0);
+  const lap = new T.Group(); lap.position.set(-5.6, 0.83, -0.35); scene.add(lap);
+  box(0.5, 0.03, 0.35, '#A9ADB8', 0, 0, 0, lap); const scr = box(0.5, 0.34, 0.03, new T.MeshBasicMaterial({ color: '#8FC9B0' }), 0, 0.17, -0.17, lap); scr.rotation.x = -0.25;
+  usman.armL.rotation.x = usman.armR.rotation.x = -1.1;
+  // other customers
+  const aunties = [at(person({ shirt: '#B4392C', seated: true, hair: '#5E5866' }), -5.6, 2.05, 0), at(person({ shirt: '#E3A93B', seated: true, hair: '#1E1B2A' }), -6.1, 3.95, Math.PI)];
+  const student = at(person({ shirt: '#FFFDF6', pants: '#25306A', seated: true }), -5.9, -3.95, 0);
+  const uncle = at(person({ shirt: '#D6C6AA', pants: '#5E5866', seated: true, hair: '#A9ADB8' }), 0.6, -0.25, Math.PI);
+  uncle.g.rotation.y = 0; uncle.g.position.set(0.6, 0, -2.15);
+  const paperT = tex(48, 32, (g, w, h) => { g.fillStyle = '#F5EDE0'; g.fillRect(0, 0, w, h); g.fillStyle = '#B4392C'; g.fillRect(0, 0, w, 7); g.fillStyle = '#4F8A74'; g.fillRect(28, 10, 16, 10); g.fillStyle = '#1E1B2A'; for (let y = 10; y < h - 2; y += 3) g.fillRect(3, y, 22, 1); });
+  const paper = new T.Mesh(new T.PlaneGeometry(0.85, 0.6), new T.MeshLambertMaterial({ map: paperT, side: T.DoubleSide })); paper.position.set(0, 1.35, 0.4); paper.rotation.x = -0.25; uncle.body.add(paper);
+  uncle.armL.rotation.x = uncle.armR.rotation.x = -1.2;
+  const worker = at(person({ shirt: '#FFFDF6', pants: '#5E5866', seated: true, hair: '#6B3F24' }), 1.6 + 0.95 * Math.cos(0.4 + Math.PI), 2.6 + 0.95 * Math.sin(0.4 + Math.PI), Math.PI / 2);
+  box(0.5, 0.06, 0.32, '#B4392C', 0, 1.36, 0.02, worker.body);                                                                     // office lanyard-and-tie look
+  const granny = at(person({ shirt: '#8FC9B0', pants: '#1E1B2A', seated: true, hair: '#A9ADB8' }), 1.97, 1.73, -0.4);
+  const regular = at(person({ shirt: '#E9DDC1', pants: '#E9DDC1', seated: true, hair: '#1E1B2A' }), -1.53, 1.97, -1.97);
+  box(0.54, 0.12, 0.6, '#E9DDC1', 0, 0.56, 0.22, regular.body); box(0.54, 0.2, 0.34, '#4F8A74', 0, 1.36, 0, regular.body);       // kameez + waistcoat
+  regular.armR.rotation.x = -1.0; cyl(0.06, 0.05, 0.1, '#FFFDF6', 0, -0.62, 0.05, regular.armR, 8);
+  // staff
+  const master = at(person({ shirt: '#FFFDF6', pants: '#1E1B2A', apron: '#6B3F24' }), 3.4, -4.25, 0);
+  const pot = cyl(0.09, 0.12, 0.25, '#A9ADB8', 0, -0.62, 0.05, master.armR, 8);
+  const cook = at(person({ shirt: '#FFFDF6', pants: '#FFFDF6', hair: '#FFFDF6' }), 5.6, -4.78, 0);
+  const auntie = at(person({ shirt: '#8FC9B0', hair: '#1E1B2A' }), 4.8, 2.35, 0);
+  const waiters = [
+    { p: person({ shirt: '#FFFDF6', vest: '#1E1B2A' }), path: [[3.2, -2.6], [1.4, -0.4], [-3.6, -0.3], [-3.6, -2.6], [-1.2, -2.8], [3.0, -2.4]], i: 0, s: 0, wait: 0 },
+    { p: person({ shirt: '#FFFDF6', vest: '#B4392C' }), path: [[3.6, 1.8], [-3.4, 2.4], [-3.6, 4.2], [0.2, 3.9], [2.8, 0.6]], i: 0, s: 0, wait: 0 }
+  ];
+  waiters.forEach(w => { const tray = new T.Group(); box(0.42, 0.03, 0.42, '#A9ADB8', 0, 0, 0, tray); cyl(0.06, 0.05, 0.1, '#FFFDF6', 0.08, 0.06, 0, tray, 8); cyl(0.06, 0.05, 0.1, '#FFFDF6', -0.1, 0.06, 0.08, tray, 8); tray.position.set(0.32, 1.25, 0.25); w.p.body.add(tray); w.p.armR.rotation.x = -1.4; const [x, z] = w.path[0]; w.p.g.position.set(x, 0, z); });
+
+  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  floor.castShadow = false; back.castShadow = left.castShadow = false;
+  const wp = new T.Vector3(); scene.traverse(o => { if (o.isMesh) { o.getWorldPosition(wp); if (wp.y > 3.2) o.castShadow = false; } }); // trims, tubes and fans shouldn't stripe the floor
+
+  // ───────── hotspots ─────────
+  const HOT = [[usman.g, 'now', 'Usman · Now'], [lap, 'now', 'Usman · Now'], [master.g, 'interests', 'Tea master · Interests'], [bar, 'interests', 'Water bar · Interests'], [menuGroup, 'writing', 'Menu · Writing'], [uncle.g, 'papers', 'Uncle · Papers'], [photos, 'before', 'Old photos · Before'], [cashier, 'hi', 'Cashier · Say hi'], [auntie.g, 'hi', 'Cashier · Say hi']];
+  const pickables = [];
+  HOT.forEach(([obj, k, label]) => obj.traverse(o => { if (o.isMesh) { o.userData.hot = k; o.userData.label = label; o.userData.anchor = obj; pickables.push(o); } }));
+
+  // ───────── chatter ─────────
+  const LINES = [
+    [waiters[0].p, '落單！', 'Order in!'], [waiters[0].p, '飛沙走奶！', 'Coffee, no sugar, no milk!'], [waiters[0].p, '搭枱呀！', 'Share a table!'], [waiters[0].p, '嚟緊！', 'Coming!'],
+    [waiters[1].p, '快啲叫嘢啦！', 'Hurry up and order!'], [waiters[1].p, '凍檸茶少冰！', 'Iced lemon tea, less ice!'], [waiters[1].p, '常餐A，炒蛋多士！', 'Set A, scrambled egg on toast!'], [waiters[1].p, '自己攞啦！', 'Get it yourself!'],
+    [cook, 'DLLM！邊個叫嘅西多士？！', 'DLLM! Who ordered the French toast?!', true], [cook, '火腿通粉好咗！', 'Ham macaroni is up!'],
+    [uncle, '今場實贏！', 'Sure win this race!'], [uncle, '又輸！DLLM！', 'Lost again! DLLM!', true],
+    [master, '茶走！', 'Milk tea, condensed milk!'], [master, '鴛鴦，凍！', 'Iced yuenyeung!'],
+    [auntie, '八號枱埋單！', 'Table 8, bill!'], [auntie, '有冇八達通？', 'Got an Octopus card?'],
+    [aunties[0], '呢度奶茶最滑。', 'Smoothest milk tea in town.'], [aunties[1], '阿姐，杯水唔該！', 'A glass of water, please!'],
+    [usman, '奶茶，唔該。', 'Milk tea, please.'], [usman, '菠蘿油，唔該。', 'A pineapple bun, please.'],
+    [waiters[1].p, '奶茶定咖啡？', 'Milk tea or coffee?', false, [usman, 'Long 鴛鴦。', 'Long both.']], [waiters[1].p, '奶茶定咖啡？', 'Milk tea or coffee?', false, [usman, 'Long 鴛鴦。', 'Long both.']],
+    [regular, '唔該，奶茶走甜。', 'Milk tea, no sugar, please.'], [worker, '唔該加底！', 'Extra noodles, please!'], [worker, '走青！', 'No spring onion!'],
+    [granny, '唔該埋單！', 'Bill, please!'], [student, '我要考試呀…', 'I have an exam…']
+  ];
+  const bubbles = new Map();
+  const bubbleFor = p => { if (!bubbles.has(p)) { const el = document.createElement('div'); el.className = 'bubble'; stage.appendChild(el); bubbles.set(p, { el, until: 0 }); } return bubbles.get(p); };
+  let lastLine = -1;
+  function say(now) {
+    let i; do { i = Math.floor(Math.random() * LINES.length); } while (i === lastLine);
+    lastLine = i; const [p, zh, en, loud, reply] = LINES[i];
+    show(p, zh, en, loud, now);
+    if (reply) { pending = { at: now + 1300, line: reply }; nextSay = Math.max(nextSay, now + 4200); }
+  }
+  let pending = null;
+  function show(p, zh, en, loud, now) {
+    const b = bubbleFor(p);
+    b.el.className = 'bubble on' + (loud ? ' loud' : ''); b.el.innerHTML = `<b>${zh}</b><small>${en}</small>`; b.until = now + 2800;
+  }
+
+  // ───────── camera, resize, input ─────────
+  const PX = () => (innerWidth < 700 ? 2.5 : 3);
+  let cssW = 0, cssH = 0, yaw = Math.PI / 4, yawOff = 0, view = 9.6;
+  function resize() {
+    cssW = stage.clientWidth; cssH = Math.round(Math.min(cssW * 0.58, innerHeight * 0.72));
+    canvas.style.height = cssH + 'px';
+    const w = Math.max(2, Math.round(cssW / PX())), h = Math.max(2, Math.round(cssH / PX()));
+    renderer.setSize(w, h, false); rt.setSize(w, h);
+    const a = cssW / cssH; view = a < 1.2 ? 13 : 10.6;
+    cam.left = -view * a / 2; cam.right = view * a / 2; cam.top = view / 2; cam.bottom = -view / 2; cam.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+  function placeCam(t) { const a = yaw + yawOff + (still ? 0 : 0.06 * Math.sin(t * 0.12)), R = 30; cam.position.set(Math.sin(a) * R, 21, Math.cos(a) * R); cam.lookAt(0, 1.1, 0); }
+
+  const ray = new T.Raycaster(), mouse = new T.Vector2(), tip = document.getElementById('tip');
+  let down = null, hover = null;
+  function pick(e) { const r = canvas.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mouse, cam); const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object : null; }
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, start: yawOff, moved: false }; });
+  addEventListener('pointerup', e => { if (down && !down.moved) { const o = pick(e); if (o) open(o.userData.hot); } down = null; canvas.classList.remove('drag'); });
+  canvas.addEventListener('pointermove', e => {
+    if (down) { const dx = e.clientX - down.x; if (Math.abs(dx) > 4) { down.moved = true; canvas.classList.add('drag'); } yawOff = Math.max(-0.6, Math.min(0.6, down.start - dx * 0.004)); }
+    const o = pick(e); hover = o; canvas.classList.toggle('hot', !!o);
+    if (o) { tip.hidden = false; tip.textContent = o.userData.label; const r = stage.getBoundingClientRect(); tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top - 14) + 'px'; } else tip.hidden = true;
+  });
+  canvas.addEventListener('pointerleave', () => { tip.hidden = true; hover = null; });
+
+  // ───────── animation ─────────
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v3 = new T.Vector3();
+  function hk() { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Hong_Kong', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()); const g = k => +p.find(x => x.type === k).value; return [g('hour') % 24, g('minute')]; }
+  let lastT = 0, nextSay = 600;
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(0.1, t - lastT); lastT = t;
+    // waiters walk their loops, pausing at each stop
+    waiters.forEach(w => {
+      const p = w.p, [tx, tz] = w.path[(w.i + 1) % w.path.length], dx = tx - p.g.position.x, dz = tz - p.g.position.z, d = Math.hypot(dx, dz);
+      if (w.wait > 0) { w.wait -= dt; p.legL.rotation.x = p.legR.rotation.x = 0; }
+      else if (d < 0.05) { w.i = (w.i + 1) % w.path.length; w.wait = 0.6 + Math.random() * 1.2; }
+      else { const sp = 1.5 * dt; p.g.position.x += dx / d * Math.min(sp, d); p.g.position.z += dz / d * Math.min(sp, d); p.g.rotation.y = Math.atan2(dx, dz); w.s += dt * 9; p.legL.rotation.x = Math.sin(w.s) * 0.6; p.legR.rotation.x = -Math.sin(w.s) * 0.6; p.armL.rotation.x = -Math.sin(w.s) * 0.4; p.body.position.y = Math.abs(Math.sin(w.s)) * 0.04; }
+    });
+    // tea master pulls tea, cook bobs, uncle shakes the paper, Usman types
+    master.armR.rotation.x = -1.6 - 0.9 * (0.5 + 0.5 * Math.sin(t * 2.2)); master.armL.rotation.x = -0.9;
+    cook.body.position.y = 0.15 + Math.abs(Math.sin(t * 1.7)) * 0.08; cook.head.rotation.y = Math.sin(t * 0.9) * 0.5;
+    uncle.body.rotation.z = Math.sin(t * 0.6) * 0.04; paper.rotation.z = Math.sin(t * 3.1) * 0.03;
+    usman.armL.rotation.x = -1.1 + Math.sin(t * 14) * 0.06; usman.armR.rotation.x = -1.1 + Math.cos(t * 13) * 0.06; usman.head.rotation.x = 0.15 + Math.sin(t * 0.5) * 0.05;
+    aunties[0].head.rotation.y = Math.sin(t * 0.8) * 0.4; student.head.rotation.x = 0.4;
+    fans.forEach((f, i) => f.rotation.y = t * (2.6 + i * 0.4));
+    tvScreen.map = CH[Math.floor(t / 3.5) % CH.length];
+    const [h, m] = hk(); hourH.rotation.z = -((h % 12) + m / 60) / 12 * Math.PI * 2; minH.rotation.z = -m / 60 * Math.PI * 2;
+
+    placeCam(t);
+    renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+
+    // chatter bubbles follow heads
+    if (pending && ms > pending.at) { const [p, zh, en] = pending.line; show(p, zh, en, false, ms); pending = null; }
+    if (ms > nextSay) { nextSay = ms + 1500 + Math.random() * 1400; say(ms); }
+    bubbles.forEach((b, p) => {
+      if (ms > b.until) { b.el.classList.remove('on'); return; }
+      p.head.getWorldPosition(v3); v3.y += 0.35; v3.project(cam);
+      const bw = b.el.offsetWidth, bh = b.el.offsetHeight;
+      b.el.style.left = Math.max(bw / 2 + 6, Math.min(cssW - bw / 2 - 6, (v3.x + 1) / 2 * cssW)) + 'px'; b.el.style.top = Math.max(bh + 6, (1 - v3.y) / 2 * cssH) + 'px';
+    });
+  }
+  if (still) { frame(0); say(1); frame(1); setInterval(() => { say(performance.now()); frame(performance.now()); }, 4000); }
+  else { let last = 0; const loop = ms => { if (ms - last > 33) { last = ms; frame(ms); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+})();
+</script>
+
+</body>
+</html>
